@@ -308,8 +308,13 @@ func (c *Client) sendGroupContent(ctx context.Context, groupID string, ts uint64
 			return err
 		}
 
-		if res != nil {
-			return res.FailureError()
+		if res != nil && len(res.FailedToSendTo) > 0 {
+			if len(res.SuccessfullySentTo) == 0 {
+				return res.FailureError()
+			}
+
+			c.logger.Debugf("SendGroupMessage(%s) partially failed (%d/%d recipients): %v",
+				groupID, len(res.FailedToSendTo), len(res.SuccessfullySentTo)+len(res.FailedToSendTo), res.FailureError())
 		}
 
 		return nil
